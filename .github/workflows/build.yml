@@ -1,41 +1,27 @@
 name: Build Zygisk Dumper
-
 on:
   workflow_dispatch:
-    inputs:
-      package_name:
-        description: 'Package name (e.g., com.dts.freefireth)'
-        required: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout Repo
-      uses: actions/checkout@v4
-
+    - uses: actions/checkout@v4
+    
     - name: Set up JDK 17
       uses: actions/setup-java@v4
       with:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Setup Android NDK
-      uses: nttld/setup-ndk@v1
-      id: setup-ndk
-      with:
-        ndk-version: r26b
-
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
 
     - name: Build with Gradle
-      run: ./gradlew :module:assembleRelease
-      env:
-        ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+      run: ./gradlew :module:assembleRelease --stacktrace
 
-    - name: Upload Artifact
+    - name: Upload Entire Build Folder
       uses: actions/upload-artifact@v4
       with:
-        name: Zygisk-Il2CppDumper-Release
-        path: module/build/outputs/*.zip
+        name: Zygisk-Build-Folder
+        path: module/build/
